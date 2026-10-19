@@ -23,10 +23,15 @@ DB_HEADER = '''/* Charts — internal song database.
           split by spaces, "·" = empty bar, "|: ... :|" marks a repeated
           span, trailing "x2" = repeat. A plain
           text line right after a row is that row's lyric caption.
-          If missing, bars are derived from the body (one bar per chord). */
+          If missing, bars are derived from the body (one bar per chord).
+   video  optional YouTube link, played by the "▶ video" dock.
+   chords optional custom chord shapes, one per line:
+          "guitar: Bm7b5 = x 2 3 2 3 x" — instrument, chord name, then one
+          fret per string from the lowest (x = muted). Any instrument name
+          works; they replace the computed shape for that chord. */
 '''
 
-FIELD_ORDER = ["id", "title", "artist", "key", "capo", "source", "video", "format", "body", "bars", "arrangement"]
+FIELD_ORDER = ["id", "title", "artist", "key", "capo", "source", "video", "format", "body", "bars", "arrangement", "chords"]
 
 
 def js_value(v):

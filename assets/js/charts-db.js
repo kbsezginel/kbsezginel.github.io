@@ -10,7 +10,12 @@
           split by spaces, "·" = empty bar, "|: ... :|" marks a repeated
           span, trailing "x2" = repeat. A plain
           text line right after a row is that row's lyric caption.
-          If missing, bars are derived from the body (one bar per chord). */
+          If missing, bars are derived from the body (one bar per chord).
+   video  optional YouTube link, played by the "▶ video" dock.
+   chords optional custom chord shapes, one per line:
+          "guitar: Bm7b5 = x 2 3 2 3 x" — instrument, chord name, then one
+          fret per string from the lowest (x = muted). Any instrument name
+          works; they replace the computed shape for that chord. */
 
 window.CHARTS_DB = [
   {
@@ -1698,6 +1703,227 @@ Chorus: Gm | % | Eb | %
 Bridge: D Eb F# G | F# Eb D
 
 order: Verse, Chorus, Bridge, Verse, Chorus, Bridge
+`
+  },
+  {
+    id: "nem-kaldi-asik-mahzuni-serif",
+    title: "Nem Kaldı",
+    artist: "Aşık Mahzuni Şerif",
+    key: "Em",
+    format: "over",
+    body: `
+Am                     G
+Parsel parsel eylemişler dünyayı
+Am                     G
+Bir dikili taştan gayrı nem kaldı
+Am                     G
+Dost köyünden ayağımı kestiler
+Am                       G          Am         D       Em
+Bir akılsız baştan gayrı nem kaldı, nem kaldı, nem kaldı
+
+Am                     G
+Mahzuni şerifim çıksam dağlara
+Am                     G
+Rastgelsem de avcı vurmuş marala
+Am                     G
+Eğer istiyorsan beni yarala
+Am                       G          Am         D       Em
+Bir yaralı döşten gayrı Nem kaldı, nem kaldı nem kaldı
+`,
+    arrangement: `
+Verse x3: Am | % | G | %
+Chorus: Am | % | G | Am | D | Em
+
+order: Verse, Chorus, Verse, Chorus
+`
+  },
+  {
+    id: "dolama-dolamayi-brenna-maccrimmon",
+    title: "Dolama dolamayı",
+    artist: "Brenna MacCrimmon",
+    key: "Gm",
+    video: "https://www.youtube.com/watch?v=FczkhQhGNMc",
+    format: "over",
+    body: `
+Dolama dolamayı
+Dolama dolamayı
+Getirin bağlamayı
+Getirin bağlamayı
+
+Nerden öğrendin hanım
+Nerden öğrendin hanım
+Sen oyun oynamayı
+Sen oyun oynamayı
+
+Çiğ yağar tekerlenir
+Öptükçe şekerlenir
+Çiğ yağar yerde kalmaz
+Güzellik sende kalmaz
+
+Akşam ben uyamadım
+Akşam ben uyamadım
+Uykuma doyamadım
+Uykuma doyamadım
+
+Gasavet bastı beni
+Gasavet bastı beni
+Yar gelmiş duyamadım
+Yar gelmiş duyamadım
+
+Çiğ yağar tekerlenir
+Öptükçe şekerlenir
+Çiğ yağar yerde kalmaz
+Güzellik sende kalmaz
+
+Dolama dolamayı
+Dolama dolamayı
+Getirin bağlamayı
+Getirin bağlamayı
+
+Nerden öğrendin hanım
+Nerden öğrendin hanım
+Sen oyun oynamayı
+Sen oyun oynamayı
+
+Çiğ yağar tekerlenir
+Öptükçe şekerlenir
+Çiğ yağar yerde kalmaz
+Güzellik sende kalmaz
+
+Akşam ben uyamadım
+Akşam ben uyamadım
+Uykuma doyamadım
+Uykuma doyamadım
+
+Gasavet bastı beni
+Gasavet bastı beni
+Yar gelmiş duyamadım
+Yar gelmiş duyamadım
+
+Çiğ yağar tekerlenir
+Öptükçe şekerlenir
+Çiğ yağar yerde kalmaz
+Güzellik sende kalmaz
+`,
+    arrangement: `
+Verse: G | F Eb | D C Bb G
+Chorus: D C Bb G | D C Bb G | Db C Bb G | Db C Bb G
+
+order: Verse, Chorus, Verse, Chorus, Verse, Chorus
+`
+  },
+  {
+    id: "evlerine-varagele-usandim-brenna-maccrimmon",
+    title: "Evlerine Varagele Usandım",
+    artist: "Brenna Maccrimmon",
+    key: "Dm",
+    video: "https://www.youtube.com/watch?v=1koLjIN5YMs",
+    format: "over",
+    body: `
+Dm  F    Gm  F    Dm  F
+evlerine varagele usandım
+Dm  F    Gm  F    Dm  F
+evlerine varagele usandım
+Gm      F     Bb    F       Dm
+ayağıma diken battı gül sandım
+ F       C
+oooooooooh
+Bb           Dm
+gul sandim amman
+
+Dm  F    Gm     F   Dm  F
+evlerine vardım ama gülmedim
+Dm  F    Gm     F   Dm  F
+evlerine vardım ama gülmedim
+Gm            F      Bb   F      Dm
+çok dostlarım düşman imiş bilmedim
+ F       C
+oooooooooh
+Bb           Dm
+bilmedim amman
+
+Dm  F     Gm  F      Dm   F
+evlerinin önü gül ve dikendir
+Dm  F     Gm  F      Dm   F
+evlerinin önü gül ve dikendir
+Gm          F      Bb   F    Dm
+gül kıymeti bilen sevda çekendir
+ F       C
+oooooooooh
+Bb           Dm
+çekendir amman
+
+
+Dm  F    Gm  F    Dm  F
+evlerine varagele yoruldum
+Dm  F    Gm  F    Dm  F
+evlerine varagele yoruldum
+Gm         F    Bb     F    Dm
+inan artık sana candan vuruldum.
+ F       C
+oooooooooh
+Bb           Dm
+vuruldum amman
+`,
+    bars: `
+Dm | F | Gm | F | Dm | F
+evlerine varagele usandım
+Dm | F | Gm | F | Dm | F
+evlerine varagele usandım
+Gm | F | Bb | F | Dm
+ayağıma diken battı gül sandım
+F | C
+oooooooooh
+Bb | Dm
+gul sandim amman
+
+Dm | F | Gm | F | Dm | F
+evlerine vardım ama gülmedim
+Dm | F | Gm | F | Dm | F
+evlerine vardım ama gülmedim
+Gm | F | Bb | F | Dm
+çok dostlarım düşman imiş bilmedim
+F | C
+oooooooooh
+Bb | Dm
+bilmedim amman
+
+Dm | F | Gm | F | Dm | F
+evlerinin önü gül ve dikendir
+Dm | F | Gm | F | Dm | F
+evlerinin önü gül ve dikendir
+Gm | F | Bb | F | Dm
+gül kıymeti bilen sevda çekendir
+F | C
+oooooooooh
+Bb | Dm
+çekendir amman
+
+
+Dm | F | Gm | F | Dm | F
+evlerine varagele yoruldum
+Dm | F | Gm | F | Dm | F
+evlerine varagele yoruldum
+Gm | F | Bb | F | Dm
+inan artık sana candan vuruldum.
+F | C
+oooooooooh
+Bb | Dm
+vuruldum amman
+`,
+    arrangement: `
+Verse x2: Dm | F | Gm | F | Dm | F
+Chorus x2: Gm | % | F | % | % | Dm
+           C | % | % | F | Dm | %
+
+order: Verse, Chorus, Verse, Chorus, Verse, Chorus
+`,
+    chords: `
+çağlama: Dm = 0 5 0
+çağlama: F = 3 5 0
+çağlama: Gm = 5 5 0
+çağlama: C = 10 10 0
+çağlama: Bb = 8 8 0
 `
   }
 ];

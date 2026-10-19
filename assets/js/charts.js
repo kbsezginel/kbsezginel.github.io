@@ -587,40 +587,139 @@ function esc(s) {
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function diagramSVG(frets) {
+/* tablature column: one short line per string with its fret written on it
+   (x muted, 0 open) — same string order as the neck diagram */
+function tabSVG(frets, inst, scale = 1) {
   const n = frets.length;
-  const fretted = frets.filter(f => f > 0);
-  const maxF = fretted.length ? Math.max(...fretted) : 3;
-  const base = maxF <= 4 ? 1 : Math.min(...fretted);
-  const rows = Math.max(4, maxF - base + 1);
-  const sw = 13, fh = 15, x0 = 12, y0 = 14;
-  const w = x0 * 2 + sw * (n - 1), h = y0 + fh * rows + 8;
-  let s = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">`;
-  if (base === 1) {
-    s += `<line x1="${x0}" y1="${y0}" x2="${x0 + sw * (n - 1)}" y2="${y0}" class="dg-nut"/>`;
-  } else {
-    s += `<text x="${x0 - 9}" y="${y0 + fh * 0.68}" class="dg-pos">${base}</text>`;
-  }
-  for (let r = 0; r <= rows; r++) {
-    const y = y0 + r * fh;
-    s += `<line x1="${x0}" y1="${y}" x2="${x0 + sw * (n - 1)}" y2="${y}" class="dg-fret"/>`;
-  }
+  const labels = stringLabels(inst, n);
+  const sh = 14, y0 = 8, xLab = 6, x0 = labels ? 14 : 4, cx = x0 + 17, x1 = x0 + 34;
+  const w = x1 + 4, h = y0 + sh * (n - 1) + 8;
+  const rowY = (i) => y0 + (state.lowTop ? i : n - 1 - i) * sh;
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="${w * scale}" height="${h * scale}" aria-hidden="true">`;
+  /* the left barline doubles as an arrow from the low string to the high
+     one, so the neck's direction reads whichever way the strings are flipped */
+  const yLo = rowY(0), yHi = rowY(n - 1), dir = yHi >= yLo ? 1 : -1, tip = yHi + dir * 5;
+  s += `<line x1="${x0}" y1="${yLo}" x2="${x0}" y2="${tip - dir * 4}" class="dg-arrow"/>`;
+  s += `<path d="M${x0 - 3} ${tip - dir * 4.5}L${x0} ${tip}L${x0 + 3} ${tip - dir * 4.5}Z" class="dg-arrowhead"/>`;
+  s += `<line x1="${x1}" y1="${y0}" x2="${x1}" y2="${y0 + sh * (n - 1)}" class="dg-fret"/>`;
   for (let i = 0; i < n; i++) {
-    const x = x0 + i * sw;
-    s += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0 + fh * rows}" class="dg-str"/>`;
-    const f = frets[i];
-    if (f < 0) s += `<text x="${x}" y="${y0 - 4}" class="dg-mark">×</text>`;
-    else if (f === 0) s += `<circle cx="${x}" cy="${y0 - 7}" r="2.6" class="dg-open"/>`;
-    else {
-      const y = y0 + (f - base + 0.5) * fh;
-      s += `<circle cx="${x}" cy="${y}" r="4.4" class="dg-dot"/>`;
-    }
+    const y = rowY(i), f = frets[i];
+    const txt = f < 0 ? 'x' : String(f);
+    const gap = txt.length > 1 ? 9 : 6;
+    s += `<line x1="${x0}" y1="${y}" x2="${cx - gap}" y2="${y}" class="dg-str" style="stroke-width:1"/>`;
+    s += `<line x1="${cx + gap}" y1="${y}" x2="${x1}" y2="${y}" class="dg-str" style="stroke-width:1"/>`;
+    s += `<text x="${cx}" y="${y}" class="dg-tab${f < 0 ? ' dg-tab--x' : ''}">${txt}</text>`;
+    if (labels) s += `<text x="${xLab}" y="${y}" class="dg-lab">${esc(labels[i])}</text>`;
   }
   return s + '</svg>';
 }
 
-function tabString(frets) {
-  return frets.map(f => (f < 0 ? 'x' : f)).join('–');
+/* string names for a built-in instrument, tab style: a name repeated on a
+   higher string is lowercase (E A D G B e) */
+function stringLabels(inst, n) {
+  const tuning = INSTRUMENTS[inst] && INSTRUMENTS[inst].tuning;
+  if (!tuning || tuning.length !== n) return null;
+  const names = tuning.map(m => SHARP[m % 12]);
+  return names.map((nm, i) => (names.slice(0, i).includes(nm) ? nm.toLowerCase() : nm));
+}
+
+/* sideways neck, read like tablature: one line per string, nut on the left,
+   fret numbers underneath, each dot carrying its fret. The highest string is
+   on top unless state.lowTop flips it. frets[] always runs low → high. */
+function diagramSVG(frets, inst, scale = 1) {
+  const n = frets.length;
+  const labels = stringLabels(inst, n);
+  const fretted = frets.filter(f => f > 0);
+  const maxF = fretted.length ? Math.max(...fretted) : 3;
+  const base = maxF <= 4 ? 1 : Math.min(...fretted);
+  const cols = Math.max(4, maxF - base + 1);
+  const fw = 24, sh = 14, y0 = 8;
+  const xLab = 6, xMark = labels ? 18 : 7, x0 = xMark + 9;
+  const x1 = x0 + fw * cols, yN = y0 + sh * (n - 1);
+  const w = x1 + 6, h = yN + 22;
+  const rowY = (i) => y0 + (state.lowTop ? i : n - 1 - i) * sh;
+  let s = `<svg viewBox="0 0 ${w} ${h}" width="${w * scale}" height="${h * scale}" aria-hidden="true">`;
+  for (let c = 0; c <= cols; c++) {
+    const x = x0 + c * fw;
+    s += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${yN}" class="${c === 0 && base === 1 ? 'dg-nut' : 'dg-fret'}"/>`;
+  }
+  for (let i = 0; i < n; i++) {
+    const y = rowY(i);
+    /* heavier gauge toward the low strings */
+    const gauge = (1.5 - 0.7 * i / Math.max(1, n - 1)).toFixed(2);
+    s += `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" class="dg-str" style="stroke-width:${gauge}"/>`;
+    if (labels) s += `<text x="${xLab}" y="${y}" class="dg-lab">${esc(labels[i])}</text>`;
+  }
+  for (let i = 0; i < n; i++) {
+    const y = rowY(i), f = frets[i];
+    if (f < 0) s += `<text x="${xMark}" y="${y}" class="dg-mark">×</text>`;
+    else if (f === 0) s += `<circle cx="${xMark}" cy="${y}" r="3" class="dg-open"/>`;
+    else {
+      const x = x0 + (f - base + 0.5) * fw;
+      s += `<circle cx="${x}" cy="${y}" r="6.3" class="dg-dot"/><text x="${x}" y="${y}" class="dg-num">${f}</text>`;
+    }
+  }
+  for (let c = 0; c < cols; c++) {
+    s += `<text x="${x0 + (c + 0.5) * fw}" y="${yN + 15}" class="dg-fno">${base + c}</text>`;
+  }
+  return s + '</svg>';
+}
+
+/* ================= custom chord shapes =================
+   song.chords holds hand-made shapes, one per line:
+     guitar: Bm7b5 = x 2 3 2 3 x
+   instrument (a built-in key or any name, e.g. "bağlama" — its string
+   count is just the number of frets given), the chord as written on the
+   chart, then one fret per string from the lowest (x = muted). A custom
+   shape wins over the solver for that chord on that instrument. */
+
+function parseCustomChords(text) {
+  const out = [];
+  for (const line of (text || '').split('\n')) {
+    const m = /^\s*([^:=]+?)\s*:\s*([^\s:=]+)\s*=\s*(.+?)\s*$/.exec(line);
+    if (!m) continue;
+    const frets = m[3].split(/[\s,]+/).map(f => (/^[x×]$/i.test(f) ? -1 : +f));
+    if (frets.some(f => !Number.isInteger(f) || f < -1 || f > 24)) continue;
+    out.push({ inst: m[1].toLowerCase(), name: m[2], frets });
+  }
+  return out;
+}
+
+function serializeCustomChords(list) {
+  return list.map(c => `${c.inst}: ${c.name} = ${c.frets.map(f => (f < 0 ? 'x' : f)).join(' ')}`).join('\n');
+}
+
+/* A# and Bb name the same chord — a shape matches by pitch, not spelling */
+function sameChord(a, b) {
+  if (a === b) return true;
+  const pa = parseChord(a), pb = parseChord(b);
+  if (!pa || !pb) return false;
+  const pc = (n) => (n ? NOTE_INDEX[n] : -1);
+  return pc(pa.root) === pc(pb.root) && pa.qual === pb.qual && pc(pa.bass) === pc(pb.bass);
+}
+
+function customChords() {
+  return parseCustomChords(state.song && state.song.chords);
+}
+
+/* built-ins plus any instrument this song has custom shapes for */
+function songInstruments() {
+  const keys = Object.keys(INSTRUMENTS);
+  for (const c of customChords()) if (!keys.includes(c.inst)) keys.push(c.inst);
+  return keys;
+}
+
+/* the picked instrument may be a custom one another song defined */
+function activeInstrument() {
+  return songInstruments().includes(state.instrument) ? state.instrument : 'guitar';
+}
+
+function instLabel(k) {
+  return INSTRUMENTS[k] ? INSTRUMENTS[k].label : k.charAt(0).toUpperCase() + k.slice(1);
+}
+
+function instOptions() {
+  return songInstruments().map(k => `<option value="${esc(k)}">${esc(instLabel(k))}</option>`).join('');
 }
 
 /* ================= state ================= */
@@ -632,6 +731,8 @@ const state = {
   barsExplicit: false,
   arr: null,       // parsed arrangement model
   stripOpen: localStorage.getItem('charts:strip') === '1',
+  lowTop: localStorage.getItem('charts:lowtop') === '1', /* diagrams: low string on top */
+  shapeStyle: localStorage.getItem('charts:shapestyle') || 'tab', /* tab | neck */
   steps: 0,
   view: 'lyrics',  // 'lyrics' | 'bars'
   edit: false,
@@ -769,7 +870,12 @@ const DB_HEADER = `/* Charts — internal song database.
           split by spaces, "·" = empty bar, "|: ... :|" marks a repeated
           span, trailing "x2" = repeat. A plain
           text line right after a row is that row's lyric caption.
-          If missing, bars are derived from the body (one bar per chord). */
+          If missing, bars are derived from the body (one bar per chord).
+   video  optional YouTube link, played by the "▶ video" dock.
+   chords optional custom chord shapes, one per line:
+          "guitar: Bm7b5 = x 2 3 2 3 x" — instrument, chord name, then one
+          fret per string from the lowest (x = muted). Any instrument name
+          works; they replace the computed shape for that chord. */
 `;
 
 function buildDbFile() {
@@ -781,7 +887,7 @@ function buildDbFile() {
 
 /* canonical charts-db.js entry text, for hand-merging from another device */
 function songEntryJS(s) {
-  const ORDER = ['id', 'title', 'artist', 'key', 'capo', 'source', 'video', 'format', 'body', 'bars', 'arrangement'];
+  const ORDER = ['id', 'title', 'artist', 'key', 'capo', 'source', 'video', 'format', 'body', 'bars', 'arrangement', 'chords'];
   const keys = ORDER.filter(k => k in s && s[k] !== '' && s[k] != null && !(k !== 'id' && s[k] === 0));
   for (const k of Object.keys(s).sort()) {
     if (!ORDER.includes(k) && s[k]) keys.push(k);
@@ -1123,15 +1229,162 @@ function renderStrip() {
   $('#stripFoot').hidden = !state.stripOpen;
   $('#stripToggle').textContent = state.stripOpen ? 'chord shapes ▾' : `chord shapes ▸ ${chords.length}`;
   if (!state.stripOpen) { strip.innerHTML = ''; return; }
+  $('#flipLabel').textContent = `⇅ ${state.lowTop ? 'low' : 'high'} string on top`;
+  document.querySelectorAll('#shapeStyle button').forEach(b =>
+    b.classList.toggle('is-on', b.dataset.style === state.shapeStyle));
+  const inst = activeInstrument();
+  const instSel = $('#instrument');
+  instSel.innerHTML = instOptions();
+  instSel.value = inst;
+  const customs = customChords().filter(c => c.inst === inst);
+  /* custom shapes for chords not on the chart still show, at the end */
+  for (const c of customs) if (!chords.some(s => sameChord(s, c.name))) chords.push(c.name);
   const items = chords.map(sym => {
+    const cust = customs.find(c => sameChord(c.name, sym));
     const c = parseChord(sym);
-    const frets = c ? solveShape(state.instrument, NOTE_INDEX[c.root], chordIntervals(c.qual)) : null;
+    const frets = cust ? cust.frets
+      : (c && INSTRUMENTS[inst] ? solveShape(inst, NOTE_INDEX[c.root], chordIntervals(c.qual)) : null);
     const body = frets
-      ? diagramSVG(frets) + `<span class="shape__tab">${tabString(frets)}</span>`
+      ? (state.shapeStyle === 'tab' ? tabSVG(frets, inst, 1.2) : diagramSVG(frets, inst, 1.2))
       : '<span class="shape__tab shape__tab--none">no shape</span>';
-    return `<figure class="shape" data-ch="${esc(sym)}"><figcaption>${esc(sym)}</figcaption>${body}</figure>`;
+    const tip = cust ? 'Custom shape — click to edit' : 'Click to make a custom shape';
+    return `<figure class="shape${cust ? ' shape--custom' : ''}" data-ch="${esc(sym)}" title="${tip}"><figcaption>${esc(sym)}</figcaption>${body}</figure>`;
   });
+  items.push('<button class="shape shape--add" id="addShape" type="button" title="Add a custom chord shape">+<span>chord</span></button>');
   strip.innerHTML = items.join('');
+}
+
+/* ================= chord shape editor ================= */
+
+let chordEdit = null; /* { inst, name } of the custom shape being edited (name null = new) */
+
+function chInstValue() {
+  return $('#chInst').value === '__other' ? $('#chOther').value.trim().toLowerCase() : $('#chInst').value;
+}
+
+function chFormState() {
+  return JSON.stringify([$('#chName').value, chInstValue(), $('#chStrings').value, fretValues()]);
+}
+
+/* raw input text by string index (low → high), whatever order they're shown in */
+function fretValues() {
+  const out = [];
+  $('#chFrets').querySelectorAll('input').forEach(inp => { out[+inp.dataset.i] = inp.value; });
+  return out;
+}
+
+/* -1 = muted, NaN = not a fret yet */
+function readFrets() {
+  return fretValues().map(raw => {
+    const v = raw.trim().toLowerCase();
+    if (v === '' || v === 'x' || v === '×') return -1;
+    return /^\d{1,2}$/.test(v) && +v <= 24 ? +v : NaN;
+  });
+}
+
+/* one box per string, stacked in the diagram's string order so each box
+   sits level with its string in the 2× preview beside it */
+function renderFretInputs(frets) {
+  const n = frets.length;
+  const labels = stringLabels(chInstValue(), n);
+  const order = [...Array(n).keys()].sort((a, b) => (state.lowTop ? a - b : b - a));
+  $('#chFrets').innerHTML = order.map(i => {
+    const v = typeof frets[i] === 'string' ? frets[i] : frets[i] < 0 ? 'x' : frets[i];
+    return `<input data-i="${i}" value="${esc(v)}" maxlength="2" inputmode="numeric" spellcheck="false" autocomplete="off" aria-label="${labels ? labels[i] : 'String ' + (i + 1)} string fret">`;
+  }).join('');
+  renderChordPreview();
+}
+
+function renderChordPreview() {
+  const frets = readFrets();
+  $('#chFrets').querySelectorAll('input').forEach(inp =>
+    inp.classList.toggle('is-bad', Number.isNaN(frets[+inp.dataset.i])));
+  $('#chPreview').innerHTML = diagramSVG(frets.map(f => (Number.isNaN(f) ? -1 : f)), chInstValue(), 2);
+}
+
+function resizeFrets(n) {
+  const frets = readFrets().map(f => (Number.isNaN(f) ? -1 : f));
+  while (frets.length < n) frets.push(-1);
+  renderFretInputs(frets.slice(0, n));
+}
+
+function openChordEditor(sym) {
+  const inst = activeInstrument();
+  const cust = sym ? customChords().find(c => c.inst === inst && sameChord(c.name, sym)) : null;
+  let frets = cust ? cust.frets.slice() : null;
+  if (!frets && sym && INSTRUMENTS[inst]) {
+    const c = parseChord(sym);
+    const solved = c && solveShape(inst, NOTE_INDEX[c.root], chordIntervals(c.qual));
+    if (solved) frets = solved.slice();
+  }
+  if (!frets) {
+    const other = customChords().find(c => c.inst === inst);
+    frets = Array(INSTRUMENTS[inst] ? INSTRUMENTS[inst].tuning.length : other ? other.frets.length : 6).fill(-1);
+  }
+  $('#chInst').innerHTML = instOptions() + '<option value="__other">other…</option>';
+  $('#chInst').value = inst;
+  $('#chOtherWrap').hidden = true;
+  $('#chOther').value = '';
+  $('#chName').value = cust ? cust.name : sym;
+  $('#chName').classList.remove('is-bad');
+  $('#chNames').innerHTML = usedChords().map(s => `<option value="${esc(s)}">`).join('');
+  $('#chStrings').value = frets.length;
+  renderFretInputs(frets);
+  chordEdit = { inst, name: cust ? cust.name : null };
+  $('#chDelete').hidden = !cust;
+  $('#chordModal').hidden = false;
+  chordEdit.snap = chFormState();
+  (sym ? $('#chFrets input') : $('#chName')).focus();
+}
+
+function closeChordEditor() {
+  $('#chordModal').hidden = true;
+  chordEdit = null;
+}
+
+function cancelChordEditor() {
+  if (chordEdit && chFormState() !== chordEdit.snap &&
+      !confirm('Discard this chord shape?')) return;
+  closeChordEditor();
+}
+
+function setCustomChords(list) {
+  if (list.length) state.song.chords = serializeCustomChords(list);
+  else delete state.song.chords;
+  state.dirty = true;
+  saveSong();
+  renderStrip();
+}
+
+/* drop the shape being edited, and any other shape it would duplicate */
+function otherChords(inst, name) {
+  return customChords().filter(c =>
+    !(chordEdit.name && c.inst === chordEdit.inst && sameChord(c.name, chordEdit.name)) &&
+    !(c.inst === inst && sameChord(c.name, name)));
+}
+
+function saveChordShape() {
+  const name = $('#chName').value.trim();
+  const inst = chInstValue();
+  const frets = readFrets();
+  const badName = !name || /[\s:=]/.test(name);
+  $('#chName').classList.toggle('is-bad', badName);
+  if (badName) { $('#chName').focus(); return; }
+  if (!inst || /[:=]/.test(inst)) { $('#chOther').focus(); return; }
+  const badFret = frets.findIndex(Number.isNaN);
+  if (badFret >= 0) { $(`#chFrets input[data-i="${badFret}"]`).focus(); return; }
+  setCustomChords([...otherChords(inst, name), { inst, name, frets }]);
+  /* show the instrument the shape was made for */
+  state.instrument = inst;
+  localStorage.setItem('charts:instrument', inst);
+  closeChordEditor();
+  renderStrip();
+}
+
+function deleteChordShape() {
+  if (!confirm(`Delete the custom ${chordEdit.name} shape? The computed one comes back.`)) return;
+  setCustomChords(otherChords(chordEdit.inst, chordEdit.name));
+  closeChordEditor();
 }
 
 /* ================= rendering: song view ================= */
@@ -1620,7 +1873,7 @@ function initBarEditing() {
 let ytPlayer = null, ytReady = false, ytApiLoading = false;
 
 function videoId(song) {
-  const m = /(?:v=|youtu\.be\/|embed\/)([\w-]{11})/.exec((song && song.video) || '');
+  const m = /(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/.exec((song && song.video) || '');
   return m ? m[1] : null;
 }
 
@@ -1659,7 +1912,10 @@ function closeVideo() {
 
 function syncVideoToSong() {
   const vid = state.song ? videoId(state.song) : null;
-  $('#videoBtn').hidden = !vid;
+  /* in edit mode a song without a video offers "+ video" (opens source) */
+  $('#videoBtn').hidden = !vid && !state.edit;
+  $('#videoLabel').textContent = vid ? '▶ video' : '+ video';
+  $('#videoBtn').title = vid ? 'Play the track (←/→ seek, space play/pause)' : 'Add a YouTube link';
   if (!vid) { if (videoOpen()) closeVideo(); return; }
   if (videoOpen() && ytPlayer && ytReady) {
     const cur = ytPlayer.getVideoData && ytPlayer.getVideoData().video_id;
@@ -1787,11 +2043,23 @@ function openSource() {
   $('#srcBody').value = state.song.body;
   $('#srcBars').value = state.song.bars || serializeBars(deriveBars(state.model));
   $('#srcArr').value = state.song.arrangement || '';
+  $('#srcVideo').value = state.song.video || '';
+  $('#srcVideo').setCustomValidity('');
+  $('#srcChords').value = state.song.chords || '';
   state.srcSnap = sourceFields();
   $('#srcModal').hidden = false;
 }
 
-const SRC_FIELDS = ['#srcTitle', '#srcArtist', '#srcKey', '#srcCapo', '#srcBody', '#srcBars', '#srcArr'];
+/* a link the player can't use is refused rather than silently ignored */
+function videoInputOk(inp) {
+  const v = inp.value.trim();
+  const bad = v && !videoId({ video: v });
+  inp.setCustomValidity(bad ? 'Not a YouTube link — paste a youtube.com/watch?v=… or youtu.be/… URL' : '');
+  if (bad) inp.reportValidity();
+  return !bad;
+}
+
+const SRC_FIELDS = ['#srcTitle', '#srcArtist', '#srcKey', '#srcCapo', '#srcVideo', '#srcBody', '#srcBars', '#srcArr', '#srcChords'];
 function sourceFields() {
   return JSON.stringify(SRC_FIELDS.map(s => $(s).value));
 }
@@ -1804,6 +2072,13 @@ function cancelSource() {
 }
 
 function saveSource() {
+  if (!videoInputOk($('#srcVideo'))) return;
+  const video = $('#srcVideo').value.trim();
+  if (video) state.song.video = video;
+  else delete state.song.video;
+  const chords = serializeCustomChords(parseCustomChords($('#srcChords').value));
+  if (chords) state.song.chords = chords;
+  else delete state.song.chords;
   state.song.title = $('#srcTitle').value.trim() || state.song.title;
   state.song.artist = $('#srcArtist').value.trim();
   state.song.key = $('#srcKey').value.trim();
@@ -1833,7 +2108,7 @@ function slug(s) {
 
 /* the add-song form autosaves to a draft as you type, so closing the modal or
    the tab never loses work — only "save song" or a confirmed cancel clears it */
-const IMP_FIELDS = ['#impTitle', '#impArtist', '#impKey', '#impCapo', '#impBody'];
+const IMP_FIELDS = ['#impTitle', '#impArtist', '#impKey', '#impCapo', '#impVideo', '#impBody'];
 
 function importDraft() {
   try { return JSON.parse(localStorage.getItem('charts:draft') || 'null'); }
@@ -1870,6 +2145,7 @@ function saveImport() {
   const title = $('#impTitle').value.trim();
   const body = $('#impBody').value;
   if (!title || !body.trim()) { $('#impBody').focus(); return; }
+  if (!videoInputOk($('#impVideo'))) return;
   const song = {
     id: slug(title + '-' + ($('#impArtist').value || 'local')) || 'song-' + Math.random().toString(36).slice(2, 7),
     title,
@@ -1878,6 +2154,8 @@ function saveImport() {
     capo: +$('#impCapo').value || 0,
     body
   };
+  const video = $('#impVideo').value.trim();
+  if (video) song.video = video;
   const list = localSongs().filter(s => s.id !== song.id);
   list.push(song);
   saveLocalSongs(list);
@@ -1977,6 +2255,63 @@ function init() {
   });
 
   $('#srcBtn').addEventListener('click', openSource);
+
+  /* diagrams read like tab (high string on top) unless flipped */
+  const flipStrings = () => {
+    state.lowTop = !state.lowTop;
+    localStorage.setItem('charts:lowtop', state.lowTop ? '1' : '0');
+    if (state.song) renderStrip();
+    if (!$('#chordModal').hidden) renderFretInputs(fretValues());
+  };
+  $('#flipStrings').addEventListener('click', flipStrings);
+  $('#shapeStyle').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-style]');
+    if (!b) return;
+    state.shapeStyle = b.dataset.style;
+    localStorage.setItem('charts:shapestyle', state.shapeStyle);
+    if (state.song) renderStrip();
+  });
+  $('#chFlip').addEventListener('click', flipStrings);
+
+  /* chord shapes: click a diagram to customise it, "+ chord" for a new one */
+  $('#chordStrip').addEventListener('click', (e) => {
+    if (e.target.closest('#addShape')) { openChordEditor(''); return; }
+    const sh = e.target.closest('.shape[data-ch]');
+    if (sh) openChordEditor(sh.dataset.ch);
+  });
+  $('#chInst').addEventListener('change', () => {
+    const other = $('#chInst').value === '__other';
+    $('#chOtherWrap').hidden = !other;
+    if (other) { $('#chOther').focus(); return; }
+    const inst = INSTRUMENTS[$('#chInst').value];
+    const custom = customChords().find(c => c.inst === $('#chInst').value);
+    const n = inst ? inst.tuning.length : custom ? custom.frets.length : null;
+    if (n) $('#chStrings').value = n;
+    resizeFrets(+$('#chStrings').value);
+  });
+  $('#chOther').addEventListener('input', () => resizeFrets(+$('#chStrings').value));
+  $('#chStrings').addEventListener('input', () => {
+    const n = +$('#chStrings').value;
+    if (Number.isInteger(n) && n >= 1 && n <= 12) resizeFrets(n);
+  });
+  $('#chName').addEventListener('input', () => { $('#chName').classList.remove('is-bad'); renderChordPreview(); });
+  $('#chFrets').addEventListener('input', renderChordPreview);
+  $('#chFrets').addEventListener('keydown', (e) => {
+    if (!e.target.matches('input') || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    const v = e.target.value.trim().toLowerCase();
+    const f = v === '' || v === 'x' ? -1 : (parseInt(v, 10) || 0);
+    e.target.value = Math.max(-1, Math.min(24, f + (e.key === 'ArrowUp' ? 1 : -1)));
+    if (e.target.value === '-1') e.target.value = 'x';
+    renderChordPreview();
+  });
+  $('#chFrets').addEventListener('focusin', (e) => { if (e.target.matches('input')) e.target.select(); });
+  $('#chSave').addEventListener('click', saveChordShape);
+  $('#chCancel').addEventListener('click', cancelChordEditor);
+  $('#chDelete').addEventListener('click', deleteChordShape);
+  $('#chordModal').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); saveChordShape(); }
+  });
   $('#srcCancel').addEventListener('click', cancelSource);
   $('#srcSave').addEventListener('click', saveSource);
   /* no close-on-backdrop-click: a stray click (or a text selection dragged
@@ -2073,7 +2408,12 @@ function init() {
   $('#impSave').addEventListener('click', saveImport);
   $('#importModal').addEventListener('input', saveImportDraft);
 
-  $('#videoBtn').addEventListener('click', () => (videoOpen() ? closeVideo() : openVideo()));
+  $('#videoBtn').addEventListener('click', () => {
+    if (!videoId(state.song)) { openSource(); $('#srcVideo').focus(); return; }
+    if (videoOpen()) closeVideo(); else openVideo();
+  });
+  $('#srcVideo').addEventListener('input', () => $('#srcVideo').setCustomValidity(''));
+  $('#impVideo').addEventListener('input', () => $('#impVideo').setCustomValidity(''));
   $('#vdockClose').addEventListener('click', closeVideo);
   $('#vdockToggle').addEventListener('click', () => {
     const min = $('#vdock').classList.toggle('vdock--min');
@@ -2085,6 +2425,7 @@ function init() {
     if (e.key === 'Escape') {
       if (!$('#importModal').hidden) { closeImport(); return; } /* draft is kept */
       if (!$('#srcModal').hidden) { cancelSource(); return; }
+      if (!$('#chordModal').hidden) { cancelChordEditor(); return; }
     }
     if (!state.song) return;
     if (videoKeys(e)) return;

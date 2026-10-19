@@ -320,6 +320,8 @@ select#instrument option { background: var(--panel); color: var(--ink); }
   font-size: 12px;
 }
 
+.striphead__tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
 .striptoggle {
   font-size: 10.5px;
   letter-spacing: 0.1em;
@@ -364,13 +366,50 @@ select#instrument option { background: var(--panel); color: var(--ink); }
 }
 .shape__tab--none { padding: 20px 6px; }
 
+.chordstrip .shape { cursor: pointer; }
+.chordstrip .shape:hover { border-color: var(--line-strong); }
+/* hand-made shape: dashed brass edge */
+.shape--custom { border-style: dashed; border-color: rgba(244, 193, 93, 0.45); }
+.shape--add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 64px;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  border-style: dashed;
+}
+.shape--add span { font-size: 10.5px; letter-spacing: 0.08em; }
+.chordstrip .shape--add:hover { color: var(--gold); border-color: var(--gold); }
+
 .dg-fret { stroke: var(--line-strong); stroke-width: 1; }
-.dg-str { stroke: var(--line-strong); stroke-width: 1; }
-.dg-nut { stroke: var(--ink); stroke-width: 2.4; }
+.dg-str { stroke: rgba(143, 163, 191, 0.55); }
+.dg-nut { stroke: var(--ink); stroke-width: 3; }
 .dg-dot { fill: var(--gold); }
-.dg-open { fill: none; stroke: var(--muted); stroke-width: 1.1; }
-.dg-mark { fill: var(--muted); font-size: 8px; text-anchor: middle; }
-.dg-pos { fill: var(--muted); font-size: 8px; text-anchor: middle; }
+.dg-num {
+  fill: var(--bg);
+  font-size: 8.5px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.dg-open { fill: none; stroke: var(--ink); stroke-width: 1.1; }
+.dg-mark { fill: var(--muted); font-size: 10px; text-anchor: middle; dominant-baseline: central; }
+.dg-lab { fill: var(--muted); font-size: 8.5px; text-anchor: middle; dominant-baseline: central; }
+.dg-tab {
+  fill: var(--gold);
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.dg-arrow { stroke: var(--muted); stroke-width: 1; }
+.dg-arrowhead { fill: var(--muted); }
+.dg-tab--x { fill: var(--muted); font-weight: 400; }
+.dg-fno { fill: var(--ink); font-size: 9.5px; font-weight: 500; text-anchor: middle; opacity: 0.85; }
 
 /* ---------------- sheet: lyrics view ---------------- */
 
@@ -611,6 +650,8 @@ button.c:hover { text-shadow: 0 0 14px rgba(244, 193, 93, 0.8); }
 }
 
 .modal__bars { min-height: 130px; }
+.modal textarea.modal__chords { min-height: 70px; }
+.modal__wide { grid-column: 1 / -1; }
 
 /* ---------------- parts (arrangement) view ---------------- */
 
@@ -855,9 +896,70 @@ button.c:hover { text-shadow: 0 0 14px rgba(244, 193, 93, 0.8); }
   border-radius: 999px;
   padding: 8px 20px;
   color: var(--muted);
+  white-space: nowrap;
 }
 .btn:hover { color: var(--ink); border-color: var(--line-strong); }
 .btn--gold { color: var(--gold); border-color: rgba(244, 193, 93, 0.5); }
+.btn--danger:hover { color: #ff8a7a; border-color: rgba(255, 138, 122, 0.5); }
+.modal__spacer { flex: 1; }
+
+/* ---------------- chord shape editor ---------------- */
+
+.modal__card--narrow { width: min(520px, 100%); }
+
+.chordform {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.chordform label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 120px;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.chordform .chordform__name { flex-basis: 140px; }
+.chordform .chordform__n { flex: 0 0 76px; }
+.chordform__name input { color: var(--gold); }
+.modal select {
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: rgba(143, 163, 191, 0.06);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 6px;
+  outline: none;
+}
+.modal select option { background: var(--panel); }
+.modal input.is-bad { border-color: rgba(255, 138, 122, 0.7); }
+
+.chordedit {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  overflow-x: auto;
+}
+.chordedit__frets {
+  display: flex;
+  flex-direction: column;
+  padding-top: 2px;
+}
+/* rows are 28px = one string gap of the 2× preview; the 2px top pad
+   lines the first box up with the first string (y = 8 × 2) */
+.modal .chordedit__frets input {
+  width: 38px;
+  height: 26px;
+  margin: 1px 0;
+  padding: 0;
+  text-align: center;
+  font-size: 13px;
+}
+.chordedit__preview svg { display: block; }
 .btn--gold:hover { color: var(--bg); background: var(--gold); border-color: var(--gold); }
 
 /* ---------------- print / save as PDF ---------------- */

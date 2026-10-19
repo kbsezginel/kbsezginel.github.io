@@ -82,7 +82,7 @@ categories: pages
           </button>
 
           <button class="ctl" id="videoBtn" type="button" hidden title="Play the track (←/→ seek, space play/pause)">
-            <span style="padding: 5px 12px;">▶ video</span>
+            <span style="padding: 5px 12px;" id="videoLabel">▶ video</span>
           </button>
 
           <span class="ctl" id="barwCtl" hidden title="Bar width — auto-fit or fixed">
@@ -110,9 +110,18 @@ categories: pages
 
         <div class="striphead">
           <button class="striptoggle" id="stripToggle" type="button" title="Show/hide chord shapes"></button>
-          <span class="ctl" id="stripFoot" hidden>
-            <span class="ctl__label">instrument</span>
-            <select id="instrument" aria-label="Instrument"></select>
+          <span class="striphead__tools" id="stripFoot" hidden>
+            <span class="ctl" id="shapeStyle" title="Chord shapes as a single tab column or a neck diagram">
+              <button type="button" data-style="tab">tab</button>
+              <button type="button" data-style="neck">neck</button>
+            </span>
+            <button class="ctl" id="flipStrings" type="button" title="Flip the diagrams: highest string on top (like tab) or lowest on top">
+              <span style="padding: 5px 12px;" id="flipLabel">⇅ high string on top</span>
+            </button>
+            <span class="ctl">
+              <span class="ctl__label">instrument</span>
+              <select id="instrument" aria-label="Instrument"></select>
+            </span>
           </span>
         </div>
         <div class="chordstrip" id="chordStrip"></div>
@@ -131,6 +140,7 @@ categories: pages
           <input id="impArtist" placeholder="Artist">
           <input id="impKey" placeholder="Key (Cm)">
           <input id="impCapo" placeholder="Capo" type="number" min="0" max="9">
+          <input id="impVideo" class="modal__wide" placeholder="YouTube link (optional)" spellcheck="false">
         </div>
         <textarea id="impBody" placeholder="Cm            Bb  Fm  Cm&#10;Gel gönlümü, yerden yere…" spellcheck="false"></textarea>
         <div class="modal__actions">
@@ -158,6 +168,7 @@ categories: pages
           <input id="srcArtist" placeholder="Artist">
           <input id="srcKey" placeholder="Key (Cm)">
           <input id="srcCapo" placeholder="Capo" type="number" min="0" max="9">
+          <input id="srcVideo" class="modal__wide" placeholder="YouTube link (optional)" spellcheck="false">
         </div>
         <label class="modal__label">chart — chords over lyrics</label>
         <textarea id="srcBody" spellcheck="false"></textarea>
@@ -165,9 +176,44 @@ categories: pages
         <textarea id="srcBars" class="modal__bars" spellcheck="false" placeholder="Cm | Cm | Bb Fm | Cm   x2&#10;Gel gönlümü, yerden yere, vurma güzel ne olursun"></textarea>
         <label class="modal__label">arrangement — parts &amp; play order</label>
         <textarea id="srcArr" class="modal__bars" spellcheck="false" placeholder="Intro: |: Am | Am | Dm | E :|&#10;Verse: Am E | Am    Dm | E&#10;       Am | Dm | E&#10;order: Intro x2, Verse, Chorus x2"></textarea>
+        <label class="modal__label">custom chord shapes — instrument: chord = one fret per string, lowest first</label>
+        <textarea id="srcChords" class="modal__chords" spellcheck="false" placeholder="guitar: Bm7b5 = x 2 3 2 3 x&#10;bağlama: Dm = 0 2 3"></textarea>
         <div class="modal__actions">
           <button class="btn" id="srcCancel" type="button">cancel</button>
           <button class="btn btn--gold" id="srcSave" type="button">save</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="chordModal" hidden>
+      <div class="modal__card modal__card--narrow">
+        <h2>Chord shape</h2>
+        <p class="modal__hint">One fret per string, each box next to its string: x mutes a string, 0 plays it open (↑/↓ step the number). Use the chord's name from the chart. The shape replaces the computed one for this song on the chosen instrument.</p>
+        <div class="chordform">
+          <label class="chordform__name">chord
+            <input id="chName" list="chNames" placeholder="Bm7b5" spellcheck="false" autocomplete="off">
+          </label>
+          <datalist id="chNames"></datalist>
+          <label>instrument
+            <select id="chInst"></select>
+          </label>
+          <label id="chOtherWrap" hidden>instrument name
+            <input id="chOther" placeholder="bağlama" spellcheck="false">
+          </label>
+          <label class="chordform__n">strings
+            <input id="chStrings" type="number" min="1" max="12">
+          </label>
+        </div>
+        <div class="chordedit">
+          <div class="chordedit__frets" id="chFrets"></div>
+          <div class="chordedit__preview" id="chPreview"></div>
+        </div>
+        <div class="modal__actions">
+          <button class="btn btn--danger" id="chDelete" type="button" hidden>delete</button>
+          <button class="btn" id="chFlip" type="button" title="Highest or lowest string on top">⇅ flip</button>
+          <span class="modal__spacer"></span>
+          <button class="btn" id="chCancel" type="button">cancel</button>
+          <button class="btn btn--gold" id="chSave" type="button">save shape</button>
         </div>
       </div>
     </div>
