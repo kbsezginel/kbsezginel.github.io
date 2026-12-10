@@ -1076,7 +1076,7 @@ function barSegmentsMarkup(inner, preferFlat) {
       : `${s.sym || 'hold'}: ${beats}`;
     const dur = `<span class="dur${timed ? '' : ' dur--even'}${state.edit ? ' dur--edit' : ''}"` +
       `${state.edit ? ` data-dur="${si}"` : ''} title="${esc(tip)}">${'<i></i>'.repeat(s.beats)}</span>`;
-    return `<span class="seg" style="--b:${s.beats}">${label}${dur}</span>`;
+    return `<span class="bseg" style="--b:${s.beats}">${label}${dur}</span>`;
   }).join('');
 }
 

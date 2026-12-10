@@ -2092,15 +2092,13 @@ F    A7   Dm
 Sa o Roma Daje
 `,
     arrangement: `
-Intro: Dm | F | Gm | Bb
-       Gm | Bb | F | A7 | Dm
-Verse: Dm | F | Gm | Bb
-       Gm | Bb | F | A7 | Dm
-Chorus: F | Gm   x4
-        Bb | %
-        F | A7 | Dm
+Verse: Dm C | F | Gm | Bb
+       Gm | Dm | F A7 | Dm
+Chorus: F | Gm
+        Dm Gm   x4
+        Bb | Gm | F A7 | Dm
 
-order: Intro, Verse, Chorus, Verse x2, Chorus, Intro, Chorus
+order: Verse, Chorus, Verse x2, Chorus, Chorus
 `
   },
   {

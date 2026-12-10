@@ -496,7 +496,7 @@ button.c:hover { text-shadow: 0 0 14px rgba(244, 193, 93, 0.8); }
    one dash per beat underneath — drawn in the bar's bottom padding so rows
    keep their height */
 .bar--segs > * + * { margin-left: 0; }
-.seg {
+.bseg {
   position: relative;
   display: flex;
   align-items: baseline;
