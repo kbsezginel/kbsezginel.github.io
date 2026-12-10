@@ -10,6 +10,8 @@
           split by spaces, "·" = empty bar, "|: ... :|" marks a repeated
           span, trailing "x2" = repeat. A plain
           text line right after a row is that row's lyric caption.
+          "/" holds the chord before it one more beat: "Dm / F E" is Dm
+          for half the bar, F and E a quarter each (arrangement too).
           If missing, bars are derived from the body (one bar per chord).
    video  optional YouTube link, played by the "▶ video" dock.
    chords optional custom chord shapes, one per line:
@@ -1924,6 +1926,245 @@ order: Verse, Chorus, Verse, Chorus, Verse, Chorus
 çağlama: Gm = 5 5 0
 çağlama: C = 10 10 0
 çağlama: Bb = 8 8 0
+`
+  },
+  {
+    id: "reyhan-kourosh-yaghmaei",
+    title: "Reyhan",
+    artist: "Kourosh Yaghmaei",
+    key: "Am",
+    source: "https://tabs.ultimate-guitar.com/tab/kourosh-yaghmaei/reyhan-chords-5005075",
+    video: "https://www.youtube.com/watch?v=hLz_nsQ03os",
+    format: "over",
+    body: `
+[Intro]
+Am  Dm  Am  Dm  Am  Dm  G  Am  x2
+G  Am  x4
+
+[Verse]
+Am                    Dm        F     E
+Dağlar qızı Reyhan    Reyhan    Rey - han
+Am                    Dm        F     E
+Parlaqdır ulduzun     Reyhan    Rey - han
+D                C      A#    A
+Aləm sənə heyran heyran hey - ran
+D                C      A#    A
+Aləm sənə heyran heyran hey - ran
+
+[Chorus]
+G        Am
+Na qasangsen ay qız
+G        Am
+Gül çiçəksen ay qız
+G      Am
+Birdanasan ay qız
+G      Am
+Dürdanasan
+
+[Verse]
+Am                    Dm        F     E
+Gözellər    gözeli    Reyhan    Rey - han
+Am                    Dm        F     E
+Sevdamın    ezali     Reyhan    Rey - han
+D                C      A#    A
+Aləm sənə heyran heyran hey - ran
+D                C      A#    A
+Aləm sənə heyran heyran hey - ran
+
+[Chorus]
+G        Am
+Na qasangsen ay qız
+G        Am
+Gül çiçəksen ay qız
+G      Am
+Birdanasan ay qız
+G      Am
+Dürdanasan
+
+[Instrumental]
+Am  Dm  G  C  F   Bm7b5  Esus4  E  x4
+Am  Dm  Am  Dm  Am  Dm  G  Am  x2
+
+[Verse]
+Am                    Dm        F     E
+Zil qaradır gözün     Reyhan    Rey - han
+Am                    Dm        F     E
+Baldan şirin sözün    Reyhan    Rey - han
+D                C      A#    A
+Aləm sənə heyran heyran hey - ran
+D                C      A#    A
+Aləm sənə heyran heyran hey - ran
+
+[Chorus]
+G        Am
+Na qasangsen ay qız
+G        Am
+Gül çiçəksen ay qız
+G      Am
+Birdanasan ay qız
+G      Am
+Dürdanasan
+`,
+    arrangement: `
+Verse: Am | Dm / F E   x2
+       D | C / Bb A   x2
+Chorus: G | Am   x4
+
+order: Verse, Chorus, Verse, Chorus, Verse, Chorus
+`
+  },
+  {
+    id: "ederlezi-goran-bregovic",
+    title: "Ederlezi",
+    artist: "Goran Bregović",
+    key: "Dm",
+    source: "https://tabs.ultimate-guitar.com/tab/goran-bregovic/ederlezi-chords-3787445",
+    video: "https://www.youtube.com/watch?v=EZf00ad3G6o",
+    format: "over",
+    body: `
+[Intro]
+Dm  F  Gm  Bb
+Gm  Bb  F  A7  Dm
+
+[Verse 1 – one downstroke per chord]
+Dm    F      Gm  Bb
+Same amala   oro kelena
+Gm  Bb    F    A7  Dm
+Oro kelena dive kerena
+
+[Bridge – a cappella]
+Sa o Roma, daje
+
+[Chorus]
+F          Gm
+Sa o Roma, babo, babo
+F          Gm
+Sa o Roma, o daje
+F          Gm
+Sa o Roma, babo, babo
+Bb        Bb
+Ederlezi, Ederlezi
+F    A7    Dm
+Sa o Roma, daje
+
+[Verse 2]
+Dm  F     Gm    Bb
+A a daje, amaro dive
+Gm    Bb   F A7  Dm
+Amaro dive Ederlezi
+
+[Verse 3]
+Dm      F     Gm     Bb
+Ediwado babo, amenge bakro
+Gm         Bb   F A7     Dm
+Sa o Roma, babo E bakren cinen
+
+[Chorus]
+F   Gm
+Eeee...j,
+F          Gm
+Sa o Roma, babo babo,
+F         Gm
+Sa o Roma daje
+F          Gm
+Sa o Roma, babo babo,
+Bb        Bb
+Ederlezi. Ederlezi,
+F    A7   Dm
+Sa o Roma Daje
+
+[Interlude]
+Dm  F  Gm  Bb
+Gm  Bb  F  A7  Dm
+
+[Chorus]
+F   Gm
+Eeee...j,
+F          Gm
+Sa o Roma, babo babo,
+F         Gm
+Sa o Roma daje
+F          Gm
+Sa o Roma, babo babo,
+Bb        Bb
+Ederlezi. Ederlezi,
+F    A7   Dm
+Sa o Roma Daje
+`,
+    arrangement: `
+Intro: Dm | F | Gm | Bb
+       Gm | Bb | F | A7 | Dm
+Verse: Dm | F | Gm | Bb
+       Gm | Bb | F | A7 | Dm
+Chorus: F | Gm   x4
+        Bb | %
+        F | A7 | Dm
+
+order: Intro, Verse, Chorus, Verse x2, Chorus, Intro, Chorus
+`
+  },
+  {
+    id: "cemalim-erkin-koray",
+    title: "Cemalım",
+    artist: "Erkin Koray",
+    key: "Em",
+    source: "https://tabs.ultimate-guitar.com/tab/1834218",
+    video: "https://www.youtube.com/watch?v=F-k_Fr67bPQ",
+    format: "over",
+    body: `
+[Verse]
+Em               Dm
+Şen olasın Ürgüp dumanın tütmez
+G              F          Em
+Kır atım acemi konağı tutmaz
+Em                 Dm
+Oğlun da pek küçük yerini tutmaz
+
+[Chorus]
+G               F         Em
+Cemalım Cemalım algın cemalım
+G                F           Em
+Al kanlar içinde kaldın Cemalım
+
+[Verse]
+Em                     Dm
+Ürgüp'ten de çıktığımı görmüşler
+G                     F      Em
+Kır atımın sekişinden bilmişler
+Em             Dm
+Beni öldürmeye karar vermişler
+
+[Chorus]
+G               F          Em
+Cemalım Cemalım algın cemalım
+G                F           Em
+Al kanlar içinde kaldın Cemalım
+
+[Verse]
+Em               Dm
+Şen olasın Ürgüp dumanın tütmez
+G              F          Em
+Kır atım acemi konağı tutmaz
+Em                 Dm
+Oğlun da pek küçük yerini tutmaz
+
+[Chorus]
+G               F          Em
+Cemalım Cemalım algın cemalım
+G                F           Em
+Al kanlar içinde kaldın Cemalım
+
+[Outro]
+Dm
+`,
+    arrangement: `
+Verse: Em | Dm
+       G | F | Em
+       Em | Dm
+Chorus: G | F | Em   x2
+Outro: Dm
+
+order: Verse, Chorus, Verse, Chorus, Verse, Chorus, Outro
 `
   }
 ];

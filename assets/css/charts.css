@@ -492,6 +492,45 @@ button.c:hover { text-shadow: 0 0 14px rgba(244, 193, 93, 0.8); }
 
 .barline .rep { align-self: center; }
 
+/* chords sharing a bar: each segment's width follows its beats ("/" holds),
+   one dash per beat underneath — drawn in the bar's bottom padding so rows
+   keep their height */
+.bar--segs > * + * { margin-left: 0; }
+.seg {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  flex: var(--b) 0 calc(var(--b) * 1.85em);
+}
+.dur {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.32em;
+  height: 2px;
+  display: flex;
+  pointer-events: none;
+}
+.dur i {
+  flex: 1;
+  margin-right: 0.35em;
+  border-radius: 1px;
+  background: rgba(244, 193, 93, 0.55);
+}
+.dur--even i { background: var(--line-strong); }
+.dur--edit {
+  pointer-events: auto;
+  cursor: pointer;
+  height: 0.75em;
+  bottom: -0.55em;
+  align-items: flex-end;
+  padding-bottom: 0.23em;
+  box-sizing: border-box;
+}
+.dur--edit i { height: 2px; }
+.dur--edit:hover i { background: var(--gold); }
+.tok--hold { color: var(--muted); }
+
 /* ---------------- edit mode ---------------- */
 
 .ctl button:disabled { opacity: 0.35; pointer-events: none; }
@@ -981,6 +1020,7 @@ button.c:hover { text-shadow: 0 0 14px rgba(244, 193, 93, 0.8); }
   .bar, .bar--last, .bar--rstart, .bar--rend { border-color: #777 !important; }
   .bar--rstart::before, .bar--rend::after { background: #777; box-shadow: 0 7px 0 #777; }
   .bar--rep { background: #f2ede1; }
+  .dur i { background: #777; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .part__repbr, .part__rep--on .part__repbr { border-color: #777; }
 
   /* keep the per-part hues, darkened for paper */

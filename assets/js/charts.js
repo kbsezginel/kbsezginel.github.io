@@ -79,6 +79,56 @@ function isChordLine(line) {
   return chords > 0;
 }
 
+/* ---------- chord durations inside a bar ----------
+   Slash notation: each token in a bar is one beat-slot and "/" holds the
+   chord before it one more slot, so "Dm / F E" is Dm for half the bar and
+   F, E a quarter each. Bars without "/" split evenly, as before. A leading
+   "/" means the previous bar's chord carries over. */
+const HOLD = '/';
+const MAX_BEATS = 4; /* click-to-lengthen wraps back to 1 after this */
+
+function barSegments(toks) {
+  const segs = [];
+  for (const t of toks) {
+    if (t !== HOLD) segs.push({ sym: t, beats: 1 });
+    else if (segs.length) segs[segs.length - 1].beats++;
+    else segs.push({ sym: null, beats: 1 });
+  }
+  return segs;
+}
+
+function segmentsToToks(segs) {
+  const out = [];
+  for (const s of segs) {
+    if (s.sym !== null) out.push(s.sym);
+    for (let k = s.sym === null ? 0 : 1; k < s.beats; k++) out.push(HOLD);
+  }
+  return out;
+}
+
+/* lengthen (dir 1, wrapping) or shorten (dir -1) segment si of a bar,
+   keeping any |: :| signs on the bar's edges */
+function stepBeats(toks, si, dir) {
+  const head = toks[0] === '|:' ? ['|:'] : [];
+  const tail = toks.length > 1 && toks[toks.length - 1] === ':|' ? [':|'] : [];
+  const segs = barSegments(toks.filter(t => t !== '|:' && t !== ':|'));
+  const s = segs[si];
+  if (!s) return toks;
+  s.beats = dir > 0 ? (s.beats >= MAX_BEATS ? 1 : s.beats + 1) : Math.max(1, s.beats - 1);
+  return [...head, ...segmentsToToks(segs), ...tail];
+}
+
+/* a bar row written without any "|": chords, decorations and "/" holds */
+function isBarChordLine(line) {
+  const toks = line.trim().split(/\s+/).filter(Boolean);
+  let chords = 0;
+  for (const t of toks) {
+    if (parseChord(t)) chords++;
+    else if (t !== HOLD && !isDecor(t)) return false;
+  }
+  return chords > 0;
+}
+
 function sectionName(line) {
   const m = /^\[([^\]]+)\]\s*$/.exec(line.trim());
   if (m && !parseChord(m[1])) return m[1];
@@ -261,7 +311,7 @@ function parseBars(text) {
     if (!line) { out.push({ type: 'blank' }); continue; }
     const sec = sectionName(line);
     if (sec) { out.push({ type: 'section', name: sec }); continue; }
-    if (line.includes('|') || isChordLine(line)) {
+    if (line.includes('|') || isBarChordLine(line)) {
       const [body, rep] = stripRepeat(line);
       const bars = splitBarRow(body);
       out.push({ type: 'row', bars: bars.length ? bars : [[]], caption: '', repeat: rep });
@@ -301,7 +351,7 @@ function serializeBars(model) {
 /* a colon-less line that looks like chords/bars is a continuation row of
    the previous part; anything else is play order */
 function isBarRowLike(line) {
-  return /[|·%]|\|:/.test(line) || isChordLine(line);
+  return /[|·%]|\|:/.test(line) || isBarChordLine(line);
 }
 
 function parseArrangement(text) {
@@ -870,6 +920,8 @@ const DB_HEADER = `/* Charts — internal song database.
           split by spaces, "·" = empty bar, "|: ... :|" marks a repeated
           span, trailing "x2" = repeat. A plain
           text line right after a row is that row's lyric caption.
+          "/" holds the chord before it one more beat: "Dm / F E" is Dm
+          for half the bar, F and E a quarter each (arrangement too).
           If missing, bars are derived from the body (one bar per chord).
    video  optional YouTube link, played by the "▶ video" dock.
    chords optional custom chord shapes, one per line:
@@ -1006,6 +1058,28 @@ function tokMarkup(t, preferFlat) {
   return `<span class="tok${t === '%' ? ' tok--pct' : ''}">${esc(t)}</span>`;
 }
 
+/* a timed bar (one with "/" holds) lays its chords out as segments sized by
+   their beats, one dash per beat under each chord. In edit mode every
+   multi-chord bar does, so clicking a chord's dashes can lengthen it.
+   Returns null when the bar keeps the plain inline layout. */
+function barSegmentsMarkup(inner, preferFlat) {
+  const timed = inner.includes(HOLD);
+  const segs = barSegments(inner);
+  if (!timed && (segs.length < 2 || !state.edit)) return null;
+  return segs.map((s, si) => {
+    const label = s.sym === null
+      ? '<span class="tok tok--hold" title="previous chord carries over">/</span>'
+      : tokMarkup(s.sym, preferFlat);
+    const beats = `${s.beats} beat${s.beats > 1 ? 's' : ''}`;
+    const tip = state.edit
+      ? `${s.sym || 'hold'}: ${beats} — click to lengthen, shift-click to shorten`
+      : `${s.sym || 'hold'}: ${beats}`;
+    const dur = `<span class="dur${timed ? '' : ' dur--even'}${state.edit ? ' dur--edit' : ''}"` +
+      `${state.edit ? ` data-dur="${si}"` : ''} title="${esc(tip)}">${'<i></i>'.repeat(s.beats)}</span>`;
+    return `<span class="seg" style="--b:${s.beats}">${label}${dur}</span>`;
+  }).join('');
+}
+
 /* render one row of bars; |: :| repeat signs draw as barline decorations
    on the edge bars, and the enclosed span gets a highlight class. Pass a
    shared repState object to let a |: ... :| span continue across rows. */
@@ -1019,10 +1093,10 @@ function barCells(bars, preferFlat, extra, repState) {
     const rep = rs.on;
     if (ends) rs.on = false;
     const inner = toks.filter(t => t !== '|:' && t !== ':|');
-    const html = inner.length
-      ? inner.map(t => tokMarkup(t, preferFlat)).join('')
-      : '<span class="tok tok--empty">·</span>';
-    const cls = (rep ? ' bar--rep' : '') + (starts ? ' bar--rstart' : '') +
+    const segs = barSegmentsMarkup(inner, preferFlat);
+    const html = segs ||
+      (inner.length ? inner.map(t => tokMarkup(t, preferFlat)).join('') : '<span class="tok tok--empty">·</span>');
+    const cls = (segs ? ' bar--segs' : '') + (rep ? ' bar--rep' : '') + (starts ? ' bar--rstart' : '') +
       (ends ? ' bar--rend' : '') + (bi === bars.length - 1 ? ' bar--last' : '');
     const ex = extra ? extra(bi) : { cls: '', attrs: '' };
     return `<span class="bar${cls}${ex.cls}"${ex.attrs}>${html}</span>`;
@@ -1160,7 +1234,8 @@ function renderParts(html, preferFlat) {
       const badge = inGroup
         ? (ri !== groupOf(ri).to && r.repeat ? repBadge(r.repeat, 'prow', pi + ':' + ri) : '')
         : repBadge(r.repeat, 'prow', pi + ':' + ri);
-      return `<div class="barline">${barCells(inGroup ? stripSigns(r.bars) : r.bars, preferFlat, null, inGroup ? { on: false } : rs)}${badge}</div>`;
+      const addr = (bi) => ({ cls: '', attrs: ` data-pb="${pi}:${ri}:${bi}"` });
+      return `<div class="barline">${barCells(inGroup ? stripSigns(r.bars) : r.bars, preferFlat, addr, inGroup ? { on: false } : rs)}${badge}</div>`;
     };
 
     let rows = '';
@@ -1719,6 +1794,26 @@ function initBarEditing() {
         obj = state.model[+rep.dataset.i];
       }
       obj.repeat = (obj.repeat || 1) >= 4 ? null : (obj.repeat || 1) + 1;
+      markDirty();
+      renderSheet();
+      return;
+    }
+
+    /* beat dashes under a chord: click = one beat longer, shift = shorter */
+    const dur = e.target.closest('[data-dur]');
+    if (dur) {
+      const barEl = dur.closest('.bar');
+      let row, bi;
+      if (barEl.dataset.pb) {
+        const [pi, ri, b] = barEl.dataset.pb.split(':').map(Number);
+        row = state.arr.parts[pi].rows[ri];
+        bi = b;
+      } else {
+        ensureBarsEditable();
+        row = state.bars[+barEl.dataset.ri];
+        bi = +barEl.dataset.bi;
+      }
+      row.bars[bi] = stepBeats(row.bars[bi], +dur.dataset.dur, e.shiftKey ? -1 : 1);
       markDirty();
       renderSheet();
       return;

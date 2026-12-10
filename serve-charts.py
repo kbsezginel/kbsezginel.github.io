@@ -23,6 +23,8 @@ DB_HEADER = '''/* Charts — internal song database.
           split by spaces, "·" = empty bar, "|: ... :|" marks a repeated
           span, trailing "x2" = repeat. A plain
           text line right after a row is that row's lyric caption.
+          "/" holds the chord before it one more beat: "Dm / F E" is Dm
+          for half the bar, F and E a quarter each (arrangement too).
           If missing, bars are derived from the body (one bar per chord).
    video  optional YouTube link, played by the "▶ video" dock.
    chords optional custom chord shapes, one per line:
